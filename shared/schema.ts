@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, boolean, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, timestamp, index } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -39,7 +39,10 @@ export const nightCircles = pgTable("night_circles", {
   active: boolean("active").default(false),
   online: integer("online").default(0),
   timestamp: timestamp("timestamp").defaultNow(),
-});
+}, (table) => ({
+  // Optimize queries that sort by timestamp (e.g. getNightCircles)
+  timestampIdx: index("night_circles_timestamp_idx").on(table.timestamp),
+}));
 
 export const midnightCafe = pgTable("midnight_cafe", {
   id: serial("id").primaryKey(),
