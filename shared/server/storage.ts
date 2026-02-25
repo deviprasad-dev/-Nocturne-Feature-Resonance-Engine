@@ -1,4 +1,4 @@
-import { users, type User, type InsertUser, Diary, InsertDiary, Whisper, InsertWhisper, MindMaze, InsertMindMaze, NightCircle, InsertNightCircle, MidnightCafe, InsertMidnightCafe } from "@shared/schema";
+import { users, type User, type InsertUser, Diary, InsertDiary, Whisper, InsertWhisper, MindMaze, InsertMindMaze, NightCircle, InsertNightCircle, MidnightCafe, InsertMidnightCafe } from "../schema";
 
 export interface IStorage {
   getUser(id: number): Promise<User | undefined>;
@@ -32,7 +32,7 @@ export interface IStorage {
 }
 
 import { db } from "./db";
-import { users, diaries, whispers, mindMaze, nightCircles, midnightCafe } from "@shared/schema";
+import { users, diaries, whispers, mindMaze, nightCircles, midnightCafe } from "../schema";
 import { eq, desc } from "drizzle-orm";
 
 export class DatabaseStorage implements IStorage {
@@ -58,12 +58,13 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getDiaries(filterPublic = false): Promise<Diary[]> {
-    let result = await db.select().from(diaries).orderBy(desc(diaries.timestamp));
-    
     if (filterPublic) {
-      return result.filter(diary => !diary.isPrivate);
+      return await db.select()
+        .from(diaries)
+        .where(eq(diaries.isPrivate, false))
+        .orderBy(desc(diaries.timestamp));
     }
-    return result;
+    return await db.select().from(diaries).orderBy(desc(diaries.timestamp));
   }
 
   async getDiary(id: number): Promise<Diary | undefined> {
