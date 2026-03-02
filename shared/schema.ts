@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, boolean, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, timestamp, index } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -15,14 +15,18 @@ export const diaries = pgTable("diaries", {
   authorId: text("author_id").notNull(),
   isPrivate: boolean("is_private").default(false),
   timestamp: timestamp("timestamp").defaultNow(),
-});
+}, (table) => ({
+  timestampIdx: index("diaries_timestamp_idx").on(table.timestamp)
+}));
 
 export const whispers = pgTable("whispers", {
   id: serial("id").primaryKey(),
   content: text("content").notNull(),
   hearts: integer("hearts").default(0),
   timestamp: timestamp("timestamp").defaultNow(),
-});
+}, (table) => ({
+  timestampIdx: index("whispers_timestamp_idx").on(table.timestamp)
+}));
 
 export const mindMaze = pgTable("mind_maze", {
   id: serial("id").primaryKey(),
@@ -30,7 +34,9 @@ export const mindMaze = pgTable("mind_maze", {
   content: text("content").notNull(),
   responses: integer("responses").default(0),
   timestamp: timestamp("timestamp").defaultNow(),
-});
+}, (table) => ({
+  timestampIdx: index("mind_maze_timestamp_idx").on(table.timestamp)
+}));
 
 export const nightCircles = pgTable("night_circles", {
   id: serial("id").primaryKey(),
@@ -39,7 +45,9 @@ export const nightCircles = pgTable("night_circles", {
   active: boolean("active").default(false),
   online: integer("online").default(0),
   timestamp: timestamp("timestamp").defaultNow(),
-});
+}, (table) => ({
+  timestampIdx: index("night_circles_timestamp_idx").on(table.timestamp)
+}));
 
 export const midnightCafe = pgTable("midnight_cafe", {
   id: serial("id").primaryKey(),
@@ -48,7 +56,9 @@ export const midnightCafe = pgTable("midnight_cafe", {
   authorId: text("author_id").notNull(),
   replies: integer("replies").default(0),
   timestamp: timestamp("timestamp").defaultNow(),
-});
+}, (table) => ({
+  timestampIdx: index("midnight_cafe_timestamp_idx").on(table.timestamp)
+}));
 
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
