@@ -1,0 +1,3 @@
+## 2024-05-15 - Optimize getDiaries filtering and Counter increments
+**Learning:** Pushing filtering logic to the database using `or` and `isNull` when conditionals are present (`.where()`) avoids unnecessary full table loads and reduces memory footprint in Node.js. Furthermore, using Drizzle ORM's `sql` template literal for atomic counter increments (e.g., `sql`COALESCE(${column}, 0) + 1``) halves the number of database roundtrips required by avoiding a manual `SELECT` + `UPDATE` pattern and prevents race conditions.
+**Action:** When filtering data, prioritize database-level filtering (`.where()`) over Javascript memory `.filter()`. For incrementing counters on a table, directly use an atomic SQL update instead of reading the value first.
