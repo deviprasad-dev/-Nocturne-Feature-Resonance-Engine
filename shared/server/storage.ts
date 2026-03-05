@@ -58,12 +58,15 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getDiaries(filterPublic = false): Promise<Diary[]> {
-    let result = await db.select().from(diaries).orderBy(desc(diaries.timestamp));
+    // Bolt: Optimized to filter at the database level instead of fetching all rows into memory
+    // Reduces memory usage and network payload significantly when there are many private diaries.
+    let query = db.select().from(diaries).$dynamic();
     
     if (filterPublic) {
-      return result.filter(diary => !diary.isPrivate);
+      query = query.where(eq(diaries.isPrivate, false));
     }
-    return result;
+
+    return await query.orderBy(desc(diaries.timestamp));
   }
 
   async getDiary(id: number): Promise<Diary | undefined> {
