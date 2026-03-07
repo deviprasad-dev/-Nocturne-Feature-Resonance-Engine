@@ -1,0 +1,3 @@
+## 2025-02-12 - [Database Filtering vs Array Filtering]
+**Learning:** Found an N+1/over-fetching anti-pattern in `getDiaries` where we fetched all records (including private ones) into memory just to filter them using `.filter()` array method in JS. This would severely impact backend memory/performance as the table grows. Replaced it with Drizzle's `$dynamic()` and native `.where()` SQL filtering, alongside adding indexes for queried fields.
+**Action:** Always verify if business logic filtering (like `isPrivate`, `isActive`, etc.) is happening in the JS layer vs the SQL layer. Use `$dynamic()` query builders in Drizzle ORM to conditionally apply `.where()` clauses at the database level.
