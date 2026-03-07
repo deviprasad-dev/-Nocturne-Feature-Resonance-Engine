@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, boolean, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, timestamp, index } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -15,7 +15,10 @@ export const diaries = pgTable("diaries", {
   authorId: text("author_id").notNull(),
   isPrivate: boolean("is_private").default(false),
   timestamp: timestamp("timestamp").defaultNow(),
-});
+}, (table) => ({
+  timestampIdx: index('diaries_timestamp_idx').on(table.timestamp),
+  isPrivateIdx: index('diaries_is_private_idx').on(table.isPrivate)
+}));
 
 export const whispers = pgTable("whispers", {
   id: serial("id").primaryKey(),
