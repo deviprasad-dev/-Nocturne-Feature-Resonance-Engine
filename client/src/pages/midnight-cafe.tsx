@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { MidnightCafe, InsertMidnightCafe } from "@shared/schema";
@@ -67,6 +67,7 @@ export default function MidnightCafePage() {
     replyMutation.mutate(id);
   };
 
+
   const getTimeOfDay = () => {
     const hour = new Date().getHours();
     if (hour >= 5 && hour < 12) return "Good morning";
@@ -74,6 +75,11 @@ export default function MidnightCafePage() {
     if (hour >= 17 && hour < 21) return "Good evening";
     return "Good evening, night owl";
   };
+
+  // ⚡ Bolt: Memoize O(n) calculations to prevent recalculation on every keystroke
+  // Expected impact: Eliminates redundant array traversals during form input renders
+  const totalReplies = useMemo(() => midnightCafe.reduce((sum, post) => sum + (post.replies || 0), 0), [midnightCafe]);
+  const activeVoices = useMemo(() => new Set(midnightCafe.map(post => post.author)).size, [midnightCafe]);
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-gray-900 via-black to-gray-950 text-white p-6">
@@ -121,13 +127,13 @@ export default function MidnightCafePage() {
             </div>
             <div className="bg-black/30 rounded-lg p-3">
               <div className="text-amber-400 font-semibold">
-                {midnightCafe.reduce((sum, post) => sum + (post.replies || 0), 0)}
+                {totalReplies}
               </div>
               <div className="text-xs text-amber-300">Total Replies</div>
             </div>
             <div className="bg-black/30 rounded-lg p-3">
               <div className="text-amber-400 font-semibold">
-                {new Set(midnightCafe.map(post => post.author)).size}
+                {activeVoices}
               </div>
               <div className="text-xs text-amber-300">Active Voices</div>
             </div>

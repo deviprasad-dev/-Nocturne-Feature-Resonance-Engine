@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { MindMaze, InsertMindMaze } from "@shared/schema";
@@ -67,8 +67,10 @@ export default function MindMazePage() {
     respondMutation.mutate(id);
   };
 
-  const philosophyItems = mindMaze.filter(item => item.type === 'philosophy');
-  const puzzleItems = mindMaze.filter(item => item.type === 'puzzle');
+  // ⚡ Bolt: Memoize O(n) calculations to prevent recalculation on every keystroke
+  // Expected impact: Eliminates redundant array traversals during form input renders
+  const philosophyItems = useMemo(() => mindMaze.filter(item => item.type === 'philosophy'), [mindMaze]);
+  const puzzleItems = useMemo(() => mindMaze.filter(item => item.type === 'puzzle'), [mindMaze]);
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-gray-900 via-black to-gray-950 text-white p-6">
