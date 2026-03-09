@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { NightCircle, InsertNightCircle } from "@shared/schema";
@@ -73,8 +73,10 @@ export default function NightCircles() {
     });
   };
 
-  const activeCircles = nightCircles.filter(circle => circle.active);
-  const inactiveCircles = nightCircles.filter(circle => !circle.active);
+  // ⚡ Bolt: Memoize O(n) calculations to prevent recalculation on every keystroke
+  // Expected impact: Eliminates redundant array traversals during form input renders
+  const activeCircles = useMemo(() => nightCircles.filter(circle => circle.active), [nightCircles]);
+  const inactiveCircles = useMemo(() => nightCircles.filter(circle => !circle.active), [nightCircles]);
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-gray-900 via-black to-gray-950 text-white p-6">
