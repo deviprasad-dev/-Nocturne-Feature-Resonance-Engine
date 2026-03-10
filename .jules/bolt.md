@@ -1,0 +1,3 @@
+## 2024-03-10 - [Database Level Filtering over In-Memory Array Filtering]
+**Learning:** Found an in-memory `.filter()` applied to the results of a `db.select().from(diaries)` query in `getDiaries`. This fetches all rows into memory and then discards them, which is a classic N+1 adjacent data overfetching bottleneck that degrades application performance and wastes DB bandwidth as the table grows.
+**Action:** Always prefer database-level filtering (e.g. `.where()`) over fetching all rows and doing `.filter()` in Node.js. In Drizzle, building dynamic queries using `.where()` on `$dynamic()` queries prevents overfetching and delegates optimization to PostgreSQL.
