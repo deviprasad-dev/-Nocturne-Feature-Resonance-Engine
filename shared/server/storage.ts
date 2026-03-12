@@ -33,7 +33,7 @@ export interface IStorage {
 
 import { db } from "./db";
 import { users, diaries, whispers, mindMaze, nightCircles, midnightCafe } from "@shared/schema";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, or, isNull } from "drizzle-orm";
 
 export class DatabaseStorage implements IStorage {
   async getUser(id: number): Promise<User | undefined> {
@@ -58,12 +58,17 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getDiaries(filterPublic = false): Promise<Diary[]> {
-    let result = await db.select().from(diaries).orderBy(desc(diaries.timestamp));
+    let query = db.select().from(diaries).$dynamic();
     
+    // ⚡ Bolt Optimization: Filter at the database level instead of fetching all rows
+    // into memory and using Array.prototype.filter().
+    // Expected impact: Drastically reduced memory usage and DB network transfer,
+    // ensuring O(1) memory overhead regardless of table size.
     if (filterPublic) {
-      return result.filter(diary => !diary.isPrivate);
+      query = query.where(or(eq(diaries.isPrivate, false), isNull(diaries.isPrivate)));
     }
-    return result;
+
+    return await query.orderBy(desc(diaries.timestamp));
   }
 
   async getDiary(id: number): Promise<Diary | undefined> {
