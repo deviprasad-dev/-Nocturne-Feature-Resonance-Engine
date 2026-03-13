@@ -1,0 +1,3 @@
+## 2024-05-24 - [Avoid In-Memory Filtering for DB Queries]
+**Learning:** Found an instance in `shared/server/storage.ts` where all diaries were fetched from the database, and then public diaries were filtered in-memory using `.filter()`. This leads to inefficient full-table scans, increased memory consumption on the server, and slower API responses, particularly as the table grows.
+**Action:** When filtering data, always use database-level constraints (e.g., `.where()` clauses) rather than returning all rows and filtering in JavaScript. Use Drizzle ORM's `$dynamic()` pattern to conditionally append `WHERE` clauses, and for boolean columns with a default falsy value, use `or(eq(column, false), isNull(column))` to capture both `false` and `null` values correctly.
