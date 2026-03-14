@@ -1,0 +1,3 @@
+## 2024-05-18 - [Add useMemo to O(N) array calculations directly in component]
+**Learning:** Performing expensive operations like `new Set(data.map(...))` and `data.reduce(...)` inline in a React component means they re-run on every render. This gets especially noticeable when there's an active text input `onChange` firing every keystroke, which causes continuous re-rendering of the entire component.
+**Action:** Always wrap derived data calculations that are O(N) or more in `useMemo` when working with components that manage frequent state updates (like text fields).
