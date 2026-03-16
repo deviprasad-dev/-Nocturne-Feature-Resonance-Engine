@@ -1,0 +1,3 @@
+## 2024-05-24 - Database-Level Filtering with Drizzle ORM `$dynamic()`
+**Learning:** In Drizzle ORM, moving JavaScript `.filter()` operations to the database level using `.$dynamic()` is crucial for performance. When a boolean column has default values or could be null, the SQL `WHERE` clause must use `or(eq(column, false), isNull(column))` to safely include rows where the condition evaluates to falsy, ensuring correctness while preventing unnecessary data transfer and reducing application memory usage.
+**Action:** Always favor `.$dynamic()` with conditional `.where()` clauses over in-memory filtering. When checking falsy values for nullable boolean columns in Drizzle ORM, always include an `isNull` check.
