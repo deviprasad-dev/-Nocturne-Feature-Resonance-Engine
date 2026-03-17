@@ -33,7 +33,7 @@ export interface IStorage {
 
 import { db } from "./db";
 import { users, diaries, whispers, mindMaze, nightCircles, midnightCafe } from "@shared/schema";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, or, isNull, sql } from "drizzle-orm";
 
 export class DatabaseStorage implements IStorage {
   async getUser(id: number): Promise<User | undefined> {
@@ -58,12 +58,15 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getDiaries(filterPublic = false): Promise<Diary[]> {
-    let result = await db.select().from(diaries).orderBy(desc(diaries.timestamp));
+    // ⚡ Bolt: Use database-level filtering instead of fetching all rows and filtering in memory
+    // This reduces data transfer and memory usage, making the query faster and more scalable.
+    let query = db.select().from(diaries).$dynamic();
     
     if (filterPublic) {
-      return result.filter(diary => !diary.isPrivate);
+      query = query.where(or(eq(diaries.isPrivate, false), isNull(diaries.isPrivate)));
     }
-    return result;
+
+    return await query.orderBy(desc(diaries.timestamp));
   }
 
   async getDiary(id: number): Promise<Diary | undefined> {
@@ -82,12 +85,11 @@ export class DatabaseStorage implements IStorage {
   }
 
   async incrementWhisperHearts(id: number): Promise<void> {
-    const [whisper] = await db.select().from(whispers).where(eq(whispers.id, id));
-    if (whisper) {
-      await db.update(whispers)
-        .set({ hearts: (whisper.hearts || 0) + 1 })
-        .where(eq(whispers.id, id));
-    }
+    // ⚡ Bolt: Single atomic SQL update instead of SELECT + UPDATE
+    // Prevents race conditions and saves a database round-trip.
+    await db.update(whispers)
+      .set({ hearts: sql`COALESCE(${whispers.hearts}, 0) + 1` })
+      .where(eq(whispers.id, id));
   }
 
   // Mind Maze operations
@@ -101,12 +103,11 @@ export class DatabaseStorage implements IStorage {
   }
 
   async incrementMindMazeResponses(id: number): Promise<void> {
-    const [maze] = await db.select().from(mindMaze).where(eq(mindMaze.id, id));
-    if (maze) {
-      await db.update(mindMaze)
-        .set({ responses: (maze.responses || 0) + 1 })
-        .where(eq(mindMaze.id, id));
-    }
+    // ⚡ Bolt: Single atomic SQL update instead of SELECT + UPDATE
+    // Prevents race conditions and saves a database round-trip.
+    await db.update(mindMaze)
+      .set({ responses: sql`COALESCE(${mindMaze.responses}, 0) + 1` })
+      .where(eq(mindMaze.id, id));
   }
 
   // Night Circle operations
@@ -136,12 +137,11 @@ export class DatabaseStorage implements IStorage {
   }
 
   async incrementCafeReplies(id: number): Promise<void> {
-    const [cafe] = await db.select().from(midnightCafe).where(eq(midnightCafe.id, id));
-    if (cafe) {
-      await db.update(midnightCafe)
-        .set({ replies: (cafe.replies || 0) + 1 })
-        .where(eq(midnightCafe.id, id));
-    }
+    // ⚡ Bolt: Single atomic SQL update instead of SELECT + UPDATE
+    // Prevents race conditions and saves a database round-trip.
+    await db.update(midnightCafe)
+      .set({ replies: sql`COALESCE(${midnightCafe.replies}, 0) + 1` })
+      .where(eq(midnightCafe.id, id));
   }
 }
 
