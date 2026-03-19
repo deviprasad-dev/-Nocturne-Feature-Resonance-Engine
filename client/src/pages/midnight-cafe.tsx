@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { MidnightCafe, InsertMidnightCafe } from "@shared/schema";
@@ -18,6 +18,16 @@ export default function MidnightCafePage() {
   const { data: midnightCafe = [], isLoading } = useQuery<MidnightCafe[]>({
     queryKey: ['/api/midnightCafe'],
   });
+
+  // Memoize total replies to avoid O(N) recalculation on every keystroke in the author/content inputs
+  const totalReplies = useMemo(() => {
+    return (midnightCafe || []).reduce((sum, post) => sum + (post.replies || 0), 0);
+  }, [midnightCafe]);
+
+  // Memoize active voices using Set, optimizing the intermediate array allocation
+  const activeVoices = useMemo(() => {
+    return (midnightCafe || []).reduce((set, post) => set.add(post.author), new Set<string>()).size;
+  }, [midnightCafe]);
 
   const createPostMutation = useMutation({
     mutationFn: async (newPost: InsertMidnightCafe) => {
@@ -121,13 +131,13 @@ export default function MidnightCafePage() {
             </div>
             <div className="bg-black/30 rounded-lg p-3">
               <div className="text-amber-400 font-semibold">
-                {midnightCafe.reduce((sum, post) => sum + (post.replies || 0), 0)}
+                {totalReplies}
               </div>
               <div className="text-xs text-amber-300">Total Replies</div>
             </div>
             <div className="bg-black/30 rounded-lg p-3">
               <div className="text-amber-400 font-semibold">
-                {new Set(midnightCafe.map(post => post.author)).size}
+                {activeVoices}
               </div>
               <div className="text-xs text-amber-300">Active Voices</div>
             </div>
