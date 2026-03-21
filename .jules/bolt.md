@@ -1,0 +1,3 @@
+## 2024-05-24 - [Avoid In-Memory Filtering for Database Queries]
+**Learning:** Found a critical performance anti-pattern in the codebase: fetching entire tables from the database and filtering them in memory (e.g., `getDiaries` fetching private diaries only to discard them in JavaScript). This causes severe N+1 memory issues, unneeded DB load, and network transfer time when tables grow large.
+**Action:** Always prioritize database-level filtering using Drizzle ORM's `.where()` clauses instead of in-memory JavaScript `.filter()`. Use `$dynamic()` for conditional queries and ensure nullable boolean fields are handled correctly with `or(eq(column, false), isNull(column))` if necessary.
