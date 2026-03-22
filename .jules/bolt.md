@@ -1,0 +1,3 @@
+## 2024-05-14 - [Database-Level Filtering for Scalability]
+**Learning:** In-memory filtering after fetching all records (e.g., `result.filter()`) instead of database-level filtering (`WHERE` clause) is a critical performance anti-pattern. As the number of `diaries` grows, fetching all records into memory before filtering out private ones causes severe memory bloat and slow response times, especially for a widely used endpoint like `/api/diaries`.
+**Action:** Always prioritize building dynamic queries with `.$dynamic()` and using database-level `.where()` clauses over in-memory JavaScript filtering. Ensure to account for nullable boolean columns by combining conditions like `or(eq(column, false), isNull(column))`.
