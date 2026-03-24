@@ -1,0 +1,3 @@
+## 2024-05-18 - [Optimize db queries with `$dynamic` and database-level filtering]
+**Learning:** Avoid using in-memory `.filter()` in JavaScript over large collections returned by the database (like fetching all diaries and then filtering out private ones). Using database-level filtering is significantly faster as it avoids creating large arrays and transferring unnecessary data over the network.
+**Action:** When conditionally building queries, use Drizzle's `.$dynamic()` to conditionally append `.where()` clauses. For boolean fields with default constraints, use `or(eq(column, false), isNull(column))` to ensure nulls are also accounted for.
