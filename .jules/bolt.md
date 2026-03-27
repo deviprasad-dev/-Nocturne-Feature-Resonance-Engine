@@ -1,0 +1,3 @@
+## 2024-05-24 - [Avoid SELECT then UPDATE for database counters]
+**Learning:** Found an N+1/redundant query anti-pattern in `shared/server/storage.ts` where counter fields (e.g., hearts, responses, replies) were incremented by first running a `SELECT` query to get the current value, and then an `UPDATE` query to set the new value. This requires two database round-trips and introduces a race condition for concurrent requests.
+**Action:** Use a single atomic `UPDATE` query with Drizzle's `sql` template literal and `COALESCE` (e.g., `sql\`COALESCE(${table.column}, 0) + 1\``) for all simple field increments to halve database operations and guarantee atomic updates.
