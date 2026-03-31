@@ -1,0 +1,3 @@
+## 2024-03-24 - Avoid In-Memory DB Filtering & SELECT+UPDATE Patterns
+**Learning:** Found an anti-pattern where data was fetched entirely from the DB and filtered in memory (e.g., `result.filter(diary => !diary.isPrivate)`). Also, counters were being updated using a `SELECT` followed by an `UPDATE` which adds unnecessary query overhead and race conditions.
+**Action:** Use `.$dynamic()` with DB-level filtering like `or(eq(column, false), isNull(column))` for booleans. Always use atomic `UPDATE` queries with Drizzle's `sql` template literal for counters: `sql\`COALESCE(${table.column}, 0) + 1\``.
