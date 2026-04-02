@@ -1,0 +1,3 @@
+## 2024-06-18 - Missing Memoization Causing Re-renders During Input typing
+**Learning:** In the `MidnightCafePage`, expensive array operations (`reduce` and mapping to a `Set`) were placed directly in the component body. Since the component contained controlled inputs (e.g., `author` and `content` text fields), these O(n) calculations were unnecessarily re-running on every single keystroke.
+**Action:** Always wrap data-derived calculations in `useMemo` when a component contains rapidly updating state (like text inputs) to prevent expensive operations from running on unrelated state changes. Additionally, consolidate multiple list iterations when possible for better performance.
