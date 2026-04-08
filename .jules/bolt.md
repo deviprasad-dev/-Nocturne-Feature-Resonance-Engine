@@ -1,0 +1,3 @@
+## 2025-02-18 - [Memoizing Render-blocking Aggregations]
+**Learning:** Derived calculations (like mapping + set deduplication and summing metrics) directly in the component body can cause significant frame drops when rendering components containing text inputs, as they execute on every keystroke render. Consolidating array iterations into a single O(n) pass and wrapping them in `useMemo` avoids this.
+**Action:** Always extract top-level list aggregations inside React components that manage active text input state. Consolidate mapping and reducing into a single `for...of` iteration inside a `useMemo` hook bound to the dependency data.
