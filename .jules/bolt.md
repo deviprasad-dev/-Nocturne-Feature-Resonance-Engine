@@ -1,0 +1,3 @@
+## 2026-04-09 - [Consolidating Derived Iterations with useMemo]
+**Learning:** In React components with frequent state updates (like text inputs triggering re-renders), inline array operations (e.g., `array.reduce` and `new Set(array.map())`) calculate derived state on every render, causing performance degradation. Even when memoized, calculating multiple derived metrics separately results in redundant array iterations.
+**Action:** When calculating multiple derived metrics from the same array (e.g., counting total replies and collecting unique authors), consolidate the iterations into a single loop (like `for...of`) inside a `useMemo` hook. This eliminates redundant iterations and isolates the O(N) work from the render loop.
