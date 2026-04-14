@@ -1,0 +1,3 @@
+## 2024-05-24 - Consolidate iterations using useMemo to avoid performance bottlenecks
+**Learning:** In React components like `MidnightCafePage` that handle text input, derived state calculations (e.g., `reduce` and `new Set().size`) inside the render cycle can cause severe performance issues during re-renders. Running multiple iteration passes (like `map` followed by `reduce`) compounds this problem.
+**Action:** When calculating multiple derived metrics from the same array (e.g., counting total replies and collecting unique authors), consolidate the iterations into a single loop (like `for...of`) inside a `useMemo` hook to minimize iteration overhead and prevent unnecessary re-renders when input state changes.
