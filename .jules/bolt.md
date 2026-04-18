@@ -1,0 +1,3 @@
+## 2024-04-18 - Unnecessary Derived Calculations Re-Renders
+**Learning:** Text input state changes combined with O(n) `useQuery` derived calculations cause severe re-render overhead on every keystroke. Using multiple array methods like `.reduce` and `.map` directly in JSX recalculates on every state update, creating a performance bottleneck specific to this architecture.
+**Action:** Always memoize expensive O(n) calculations derived from data using `useMemo`. Consolidate multiple array operations (like counting total replies and collecting unique authors) into a single loop (like `for...of`) within the `useMemo` block, ensuring the query data variable is default-initialized to prevent iteration errors during loading states.
