@@ -1,0 +1,3 @@
+## 2024-06-25 - React Component Re-render Thrashing with Inline Derivations
+**Learning:** In highly interactive React components (like `MidnightCafePage`) where user input (typing in a controlled form field) causes frequent, continuous re-renders, calculating derived state inline using chained O(n) array methods (like `.reduce` and `new Set(.map)`) creates a massive performance bottleneck. These operations re-run on every single keystroke.
+**Action:** Always wrap expensive or chained O(n) calculations that rely on query data in a `useMemo` hook, especially when the component handles frequent text input. Further optimize by consolidating multiple array passes into a single `for...of` loop within the `useMemo`.
