@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { MidnightCafe, InsertMidnightCafe } from "@shared/schema";
@@ -67,6 +67,19 @@ export default function MidnightCafePage() {
     replyMutation.mutate(id);
   };
 
+  // ⚡ Bolt: Consolidated activeVoices and totalReplies calculation into a single pass.
+  // Using useMemo prevents expensive re-calculation on every keystroke in the author/content inputs.
+  const stats = useMemo(() => {
+    return (midnightCafe || []).reduce(
+      (acc, post) => {
+        acc.totalReplies += post.replies || 0;
+        acc.activeVoices.add(post.author);
+        return acc;
+      },
+      { totalReplies: 0, activeVoices: new Set<string>() }
+    );
+  }, [midnightCafe]);
+
   const getTimeOfDay = () => {
     const hour = new Date().getHours();
     if (hour >= 5 && hour < 12) return "Good morning";
@@ -121,13 +134,13 @@ export default function MidnightCafePage() {
             </div>
             <div className="bg-black/30 rounded-lg p-3">
               <div className="text-amber-400 font-semibold">
-                {midnightCafe.reduce((sum, post) => sum + (post.replies || 0), 0)}
+                {stats.totalReplies}
               </div>
               <div className="text-xs text-amber-300">Total Replies</div>
             </div>
             <div className="bg-black/30 rounded-lg p-3">
               <div className="text-amber-400 font-semibold">
-                {new Set(midnightCafe.map(post => post.author)).size}
+                {stats.activeVoices.size}
               </div>
               <div className="text-xs text-amber-300">Active Voices</div>
             </div>
