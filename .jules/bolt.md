@@ -1,0 +1,3 @@
+## 2024-05-18 - Safe React Query Memoization
+**Learning:** Destructuring default values (e.g., `const { data = [] } = useQuery()`) does NOT guarantee the variable will be an array during the initial React render cycle before the query evaluates. If a `useMemo` depends on this data and assumes it is iterable (e.g., `for (const item of data)`), it will throw a `TypeError: data is not iterable` crash on initial mount if the data happens to be `undefined`.
+**Action:** Always include an explicit safety check or fallback *inside* the `useMemo` block (e.g., `const safeData = data || [];`) when performing iterable operations on remote query data to prevent fatal frontend crashes during loading states.
