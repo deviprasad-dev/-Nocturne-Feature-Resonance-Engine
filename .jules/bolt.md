@@ -1,0 +1,3 @@
+## 2024-05-05 - Performance Optimization in Array Iteration using Reduce
+**Learning:** In the Bun runtime environment, while optimizing multiple passes over an array, benchmark results showed that a single pass using `.reduce()` (to simultaneously compute a sum and populate a Set) executed faster than writing an equivalent single pass with a traditional `for...of` loop. The `.reduce()` method is highly optimized in the underlying V8 engine, and relying on `for...of` might not yield the expected speedup.
+**Action:** When calculating multiple derived metrics from a single array (e.g. tracking both sums and unique values into a Set), prefer a single pass using `.reduce()` instead of chaining multiple array methods or defaulting to `for...of`.
