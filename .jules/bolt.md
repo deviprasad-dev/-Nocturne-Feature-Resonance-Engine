@@ -1,0 +1,3 @@
+## 2024-05-18 - Memoizing derived query state
+**Learning:** In the React frontend, deriving multiple statistics (like total reply counts and unique authors) directly inside the render block using multiple array traversals (`.reduce` and `.map`) causes unnecessary recalculations whenever local state (like text inputs) changes.
+**Action:** Use `useMemo` to consolidate these derived calculations into a single `.reduce()` pass and depend only on the underlying `useQuery` data. Ensure the query data is checked for undefined (`const safeData = data || []`) *inside* the `useMemo` to avoid `is not iterable` crashes during initial load.
