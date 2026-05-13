@@ -1,0 +1,3 @@
+## 2024-05-18 - Single-Pass vs Multiple-Pass Optimizations
+**Learning:** Consolidating multiple array passes (e.g., `reduce` followed by `map` + `Set`) into a single `reduce` pass can be over 2x faster, but converting multiple simple `filter` operations into a single `reduce` pass can actually be slower in Bun 1.2.14 due to object allocation overhead in the accumulator.
+**Action:** When calculating derived metrics from the same array, consolidate multiple passes into a single `reduce` block if it avoids intermediate array creation (like `map` + `Set`), but avoid replacing simple `filter` passes with `reduce` if it requires allocating new objects for each iteration.
