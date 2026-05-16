@@ -1,0 +1,3 @@
+## 2024-05-17 - Unmemoized Reductions in Mixed Form/List Components
+**Learning:** When a React component contains both a list view derived from `useQuery` and a form (like `midnight-cafe.tsx`), state updates from typing in the form (e.g., `setAuthor` or `setContent`) cause the entire component to re-render on every keystroke. If list statistics (like `reduce` and `map` to `Set`) are computed inline, they run synchronously on every key press, potentially blocking the main thread and causing input lag as the list grows.
+**Action:** Always wrap O(N) list computations in `useMemo` (keyed on the `useQuery` data array) when the component contains local state for controlled inputs.
