@@ -1,0 +1,3 @@
+## 2024-05-19 - Fast Iterations Over Multiple Metrics
+**Learning:** Consolidating array operations like `reduce` and `map` over state loops is incredibly efficient. However, replacing `reduce` with a single `for...of` loop can sometimes be SLOWER in Bun due to the specific optimizations Bun implements. But combining `reduce` into a single loop block (instead of calling `reduce` and `map` + `Set`) is optimal and halves execution time.
+**Action:** Use consolidated `reduce` instead of multi-step `.reduce` then `new Set(.map())` or nested array methods for derived state. Wrap expensive derivations of `useQuery` data in `useMemo` so that typing into controlled inputs doesn't trigger recalculations.

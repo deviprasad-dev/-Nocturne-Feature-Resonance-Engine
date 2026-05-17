@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { NightCircle, InsertNightCircle } from "@shared/schema";
@@ -73,8 +73,14 @@ export default function NightCircles() {
     });
   };
 
-  const activeCircles = nightCircles.filter(circle => circle.active);
-  const inactiveCircles = nightCircles.filter(circle => !circle.active);
+  const { activeCircles, inactiveCircles } = useMemo(() => {
+    const safeData = nightCircles || [];
+    return safeData.reduce((acc, circle) => {
+      if (circle.active) acc.activeCircles.push(circle);
+      else acc.inactiveCircles.push(circle);
+      return acc;
+    }, { activeCircles: [] as NightCircle[], inactiveCircles: [] as NightCircle[] });
+  }, [nightCircles]);
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-gray-900 via-black to-gray-950 text-white p-6">
