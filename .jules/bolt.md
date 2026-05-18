@@ -1,0 +1,3 @@
+## 2024-06-12 - Consolidating Iterations with Set Generation
+**Learning:** When calculating multiple derived metrics (e.g. counting total items and unique authors) from an array, creating a single `reduce` pass that increments a counter and simultaneously pushes to a Set within an accumulator object is significantly faster than using chained array methods (like `map` and `reduce` separately).
+**Action:** Always consider combining multiple traversals of the same array (especially inside `useMemo` blocks) into a single pass to minimize iteration overhead, particularly when component state changes (like form inputs) trigger frequent re-renders.
