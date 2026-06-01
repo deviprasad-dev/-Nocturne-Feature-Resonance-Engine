@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { User } from "firebase/auth";
 import { useQuery } from "@tanstack/react-query";
+import { useLocation } from "wouter";
 import { 
   onAuthStateChange, 
   signInWithGoogle, 
@@ -36,6 +37,7 @@ function Star({ className, style }: { className: string; style?: React.CSSProper
 }
 
 export default function Home() {
+  const [, setLocation] = useLocation();
   const [user, setUser] = useState<User | null>(null);
 
   // Firebase Auth state management
@@ -71,6 +73,15 @@ export default function Home() {
     queryKey: ['/api/midnightCafe'],
     enabled: true,
   });
+
+  const activeNightCirclesCount = useMemo(() => {
+    const safeCircles = nightCircles || [];
+    let count = 0;
+    for (const circle of safeCircles) {
+      if (circle.active) count++;
+    }
+    return count;
+  }, [nightCircles]);
 
   const handleLogin = async () => {
     try {
@@ -136,7 +147,7 @@ export default function Home() {
               count={diaries.length}
               countLabel="entries"
               countColor="bg-yellow-500/20 text-yellow-300"
-              onClick={() => window.location.href = '/diaries'}
+              onClick={() => setLocation('/diaries')}
             >
               <div className="space-y-3">
                 {diariesLoading ? (
@@ -166,7 +177,7 @@ export default function Home() {
               count={whispers.length}
               countLabel="whispers"
               countColor="bg-indigo-500/20 text-indigo-300"
-              onClick={() => window.location.href = '/whispers'}
+              onClick={() => setLocation('/whispers')}
             >
               <div className="space-y-3">
                 {whispersLoading ? (
@@ -199,7 +210,7 @@ export default function Home() {
               count={mindMaze.length}
               countLabel="puzzles"
               countColor="bg-green-500/20 text-green-300"
-              onClick={() => window.location.href = '/mind-maze'}
+              onClick={() => setLocation('/mind-maze')}
             >
               <div className="space-y-3">
                 {mindMazeLoading ? (
@@ -228,10 +239,10 @@ export default function Home() {
               description="Small group discussions for intimate conversations and mutual support."
               icon={Users}
               iconColor="bg-gradient-to-br from-pink-400 to-red-500"
-              count={nightCircles.filter((circle: any) => circle.active).length}
+              count={activeNightCirclesCount}
               countLabel="active"
               countColor="bg-pink-500/20 text-pink-300"
-              onClick={() => window.location.href = '/night-circles'}
+              onClick={() => setLocation('/night-circles')}
             >
               <div className="space-y-3">
                 {nightCirclesLoading ? (
@@ -265,7 +276,7 @@ export default function Home() {
               count={midnightCafe.length}
               countLabel="online"
               countColor="bg-amber-500/20 text-amber-300"
-              onClick={() => window.location.href = '/midnight-cafe'}
+              onClick={() => setLocation('/midnight-cafe')}
             >
               <div className="space-y-3">
                 {midnightCafeLoading ? (
@@ -300,7 +311,7 @@ export default function Home() {
               count={156}
               countLabel="listening"
               countColor="bg-purple-500/20 text-purple-300"
-              onClick={() => window.location.href = '/music-mood'}
+              onClick={() => setLocation('/music-mood')}
             >
               <div className="space-y-3">
                 <div className="bg-black/30 p-3 rounded-lg">

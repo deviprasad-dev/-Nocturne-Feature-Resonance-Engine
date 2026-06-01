@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { MindMaze, InsertMindMaze } from "@shared/schema";
@@ -67,8 +67,17 @@ export default function MindMazePage() {
     respondMutation.mutate(id);
   };
 
-  const philosophyItems = mindMaze.filter(item => item.type === 'philosophy');
-  const puzzleItems = mindMaze.filter(item => item.type === 'puzzle');
+  const { philosophyItems, puzzleItems } = useMemo(() => {
+    const safeItems = mindMaze || [];
+    const philosophy = [];
+    const puzzles = [];
+    for (const item of safeItems) {
+      if (item.type === 'philosophy') philosophy.push(item);
+      else if (item.type === 'puzzle') puzzles.push(item);
+    }
+    return { philosophyItems: philosophy, puzzleItems: puzzles };
+  }, [mindMaze]);
+
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-gray-900 via-black to-gray-950 text-white p-6">
