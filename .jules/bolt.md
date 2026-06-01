@@ -1,0 +1,3 @@
+## 2026-06-01 - Optimizing Rendering and Filtering in SPA
+**Learning:** In a single page application (SPA), triggering navigation with `window.location.href` forces a full page reload, negatively impacting performance and user experience. Also, using array methods like `.filter().length` in render loops creates unnecessary iterations and objects.
+**Action:** Always prefer router-specific navigation methods (like `setLocation` from `wouter`'s `useLocation`) over `window.location.href`. Also, consolidate array iteration calculations within `useMemo` blocks using simple `for...of` loops to prevent redundant work and unnecessary re-renders. Ensure that imported `useMemo` is actually used to prevent unused variable warnings in CI.
