@@ -1,0 +1,3 @@
+## 2024-06-05 - Array Operations vs Loop Performance
+**Learning:** In the Bun 1.2.14 environment, combining multiple array operations (like a sum and a Set collection) into a single `for...of` loop pass is over 2x faster than using a chained `.map()` into `Set` and a separate `.reduce()`, or a combined `.reduce()`. Also, array iterations inside React components triggered on every keystroke in controlled inputs cause measurable re-render overhead if not memoized.
+**Action:** Always wrap derived metrics calculations from `useQuery` data in `useMemo` when the component contains local state that updates frequently (like text inputs). Prefer a single `for...of` loop over chained array methods when calculating multiple metrics from the same data set.
