@@ -1,0 +1,3 @@
+## 2024-06-06 - Consolidating derived metrics from React Query data
+**Learning:** In Bun 1.2.14, calculating multiple derived metrics (like counting total replies and getting unique authors via `new Set()`) from a `useQuery` array can be optimized by consolidating the iteration. Chaining `.map()` and `.reduce()` inside the render loop causes unnecessary O(N) passes and object allocations.
+**Action:** When calculating multiple derived metrics from the same array data, combine them into a single `for...of` pass within a `useMemo` block. This reduces overhead and prevents recalculation on every render (e.g., when local state like text inputs change). Always handle the potential undefined initial state inside the memo block (e.g., `const safeData = data || []`).
