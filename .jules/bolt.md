@@ -1,0 +1,3 @@
+## 2024-06-09 - Consolidating Array Operations inside useMemo
+**Learning:** In the Bun 1.2.14 environment, benchmarks show that combining multiple array operations (like a `.reduce` for counting replies and a `Set.add` for collecting unique authors) within a single `for...of` pass is significantly faster than using a combined `.reduce()` pass or chaining array methods like `new Set(data.map(...))`. This prevents recalculation overhead on frequent renders (like typing in a chat box).
+**Action:** Always use a single `for...of` pass inside a `useMemo` block when deriving multiple metrics from the same array of objects.
