@@ -1,0 +1,3 @@
+## 2026-06-12 - Re-render Penalty with Iterations
+**Learning:** Benchmarks in this specific architecture show that inline calculations like `.reduce` and `.map()` bound directly in JSX without `useMemo` execute heavily penalized O(N) recalculations on every keystroke in components with controlled inputs (e.g. `client/src/pages/midnight-cafe.tsx`).
+**Action:** When a page has inputs that trigger frequent re-renders, wrap any O(N) derivations on `useQuery` data in a `useMemo` block. Also, convert chained loops (e.g. `new Set(arr.map())`) into a single `for...of` pass within that memoized block to minimize iteration overhead in Bun 1.2.14.
