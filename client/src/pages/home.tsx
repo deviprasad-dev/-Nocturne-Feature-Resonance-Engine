@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { User } from "firebase/auth";
 import { useQuery } from "@tanstack/react-query";
 import { 
@@ -87,6 +87,17 @@ export default function Home() {
       console.error("Logout error:", error);
     }
   };
+
+  // ⚡ Bolt Optimization: Memoized array length calculation to prevent recalculation during re-renders.
+  // Replaces inline `.filter().length` with a single O(n) loop to avoid intermediate array allocation.
+  const activeNightCirclesCount = useMemo(() => {
+    const safeData = nightCircles || [];
+    let count = 0;
+    for (const circle of safeData) {
+      if (circle.active) count++;
+    }
+    return count;
+  }, [nightCircles]);
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-gray-900 via-black to-gray-950 text-white relative overflow-hidden">
@@ -228,7 +239,7 @@ export default function Home() {
               description="Small group discussions for intimate conversations and mutual support."
               icon={Users}
               iconColor="bg-gradient-to-br from-pink-400 to-red-500"
-              count={nightCircles.filter((circle: any) => circle.active).length}
+              count={activeNightCirclesCount}
               countLabel="active"
               countColor="bg-pink-500/20 text-pink-300"
               onClick={() => window.location.href = '/night-circles'}
