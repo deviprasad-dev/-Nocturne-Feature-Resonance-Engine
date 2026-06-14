@@ -1,0 +1,3 @@
+## 2024-06-14 - Performance Bottleneck in Component Re-renders
+**Learning:** Found a performance bottleneck where components like `MidnightCafe` iterate over the `midnightCafe` useQuery array multiple times (`.reduce`, `.map`) inline within the JSX to calculate metrics like "Total Replies" and "Active Voices". When form state updates (e.g. typing the `author` or `content` input), the component re-renders, causing these loops to execute repeatedly on every keystroke.
+**Action:** Always wrap iterations over array data from `useQuery` in `useMemo` hooks, and combine multiple operations (like sum calculation and Set additions) into a single `for...of` loop to minimize allocation and iteration overhead.
