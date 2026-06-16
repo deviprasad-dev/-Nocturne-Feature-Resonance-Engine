@@ -1,0 +1,3 @@
+## 2023-11-20 - Memoizing useQuery iterations during frequent state changes
+**Learning:** In components where local state (like text inputs) updates frequently and triggers re-renders, computing derived stats directly from array data via chained methods (`reduce`, `map` + `Set`) can cause significant rendering overhead. Combining these into a single `for...of` pass within a `useMemo` block is drastically faster because it avoids intermediate array allocations and redundant calculations.
+**Action:** When a component has both local input state and data arrays fetched via `useQuery`, always check if derived metrics are being calculated inline in the render method and move them to a `useMemo` block using a single pass approach.
