@@ -1,0 +1,3 @@
+## 2024-05-14 - Object Allocation Overhead in Bun
+**Learning:** In the Bun 1.2.14 environment, benchmarks demonstrate that consolidating simple multiple array iteration loops into a single combined `reduce` pass can be surprisingly slower due to the overhead of object allocation in the accumulator. However, reducing multiple array loops to a single `for...of` pass consistently improves execution time, especially when replacing an intermediate `.map` allocation before `new Set()`.
+**Action:** When consolidating array loops to optimize derivations derived from `useQuery`, default to a `for...of` loop over `reduce` to maximize speed and minimize memory allocation, explicitly inside a `useMemo` block.
