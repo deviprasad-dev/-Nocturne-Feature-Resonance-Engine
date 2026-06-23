@@ -1,0 +1,3 @@
+## 2024-06-23 - Expensive Array Operations in Local State Components
+**Learning:** Performing multiple iterations (`.reduce`, `.map` + `Set`) on `useQuery` data arrays inline within JSX can cause severe performance bottlenecks when the component also contains local state that updates frequently (e.g., text inputs `onChange`). The array operations re-evaluate on every keystroke.
+**Action:** Always wrap expensive calculations derived from `useQuery` data in a `useMemo` hook, especially in components with text inputs, and consolidate multiple array passes into a single `for...of` loop to minimize iteration overhead.
