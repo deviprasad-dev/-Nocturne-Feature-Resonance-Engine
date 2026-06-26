@@ -1,0 +1,3 @@
+## 2025-02-19 - useMemo combined mapping for performance
+**Learning:** In the Bun 1.2.14 environment, benchmarks show that combining multiple operations (like a counter increment and `Set.add()`) within a single `for...of` pass is significantly faster than using a combined `.reduce()` pass or chaining array methods like map+Set on useQuery data inside React components.
+**Action:** When calculating multiple derived metrics from the same array (e.g., counting total replies and collecting unique authors), consolidate the iterations into a single pass rather than chaining multiple array methods. Use useMemo for these calculations to avoid recalculating on component re-renders.
