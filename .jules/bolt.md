@@ -1,0 +1,3 @@
+## 2024-11-20 - Memoizing Array O(N) operations in React Queries
+**Learning:** Performing multiple iterations (like `.reduce` and `new Set(map())`) over lists of dynamic items (like posts) inside a React component body will cause those expensive passes to run on every state change (e.g., every keystroke in a new post form).
+**Action:** When calculating multiple derived metrics from the same array returned by `useQuery`, consolidate the passes into a single `for...of` iteration and wrap it in `useMemo` with the data variable as the dependency to prevent redundant computations. Ensure the data array is handled inside the memo block to prevent `is not iterable` errors when it might be undefined initially.
