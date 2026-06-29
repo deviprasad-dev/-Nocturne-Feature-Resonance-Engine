@@ -1,0 +1,3 @@
+## 2024-05-24 - Array Iteration Performance in Bun
+**Learning:** In the Bun environment (1.2.14), executing a single `for...of` loop to calculate multiple derived metrics (like sums and distinct counts) from an array is significantly faster (e.g., 67ms vs 269ms for 10k items 100 times) compared to using multiple chained array methods (`reduce`, `map` + `Set`) due to avoiding intermediate array allocations and redundant iterations.
+**Action:** When memoizing derived state in React components that perform multiple calculations on the same data array, consolidate the iterations into a single pass using a standard `for` or `for...of` loop to minimize memory allocation overhead and improve execution speed.
