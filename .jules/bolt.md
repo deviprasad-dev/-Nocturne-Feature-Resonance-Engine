@@ -1,0 +1,3 @@
+## 2024-05-18 - Memoizing Array Iteration over Local State Renders
+**Learning:** In React components like `MidnightCafePage` with local text input state (`author`, `content`), typing triggers frequent re-renders. Running multiple O(N) array operations (like `.reduce` and `.map`) on large query data directly inside JSX is an anti-pattern that exacerbates this issue.
+**Action:** Always wrap derived query metrics in `useMemo`, ensuring a safe fallback (e.g., `data || []`) handles the undefined loading state. Consolidate multiple array loops (e.g., reduce + set/map) into a single `for...of` pass to minimize allocations.
