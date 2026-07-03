@@ -1,0 +1,3 @@
+## 2025-02-27 - Fast Calculation for Derived Metrics
+**Learning:** In React components with frequent state updates (like text inputs in `midnight-cafe.tsx`), inline array calculations derived from `useQuery` data cause unnecessary re-calculations on every render.
+**Action:** Use `useMemo` combined with a single-pass `for...of` loop rather than chained `.map` and `Set` or `.reduce` when computing multiple metrics (like total replies and active voices) from the same dataset to reduce iteration overhead and avoid intermediate array creation. Ensure the query data variable is explicitly handled inside the memo block to prevent `TypeError` during the initial undefined loading state.
