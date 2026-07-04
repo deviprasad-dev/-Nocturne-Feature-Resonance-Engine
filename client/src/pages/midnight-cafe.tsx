@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { MidnightCafe, InsertMidnightCafe } from "@shared/schema";
@@ -75,6 +75,21 @@ export default function MidnightCafePage() {
     return "Good evening, night owl";
   };
 
+  const stats = useMemo(() => {
+    let totalReplies = 0;
+    const authors = new Set<string>();
+    const safeData = midnightCafe || [];
+    for (const post of safeData) {
+      totalReplies += post.replies || 0;
+      authors.add(post.author);
+    }
+    return {
+      conversations: safeData.length,
+      totalReplies,
+      activeVoices: authors.size
+    };
+  }, [midnightCafe]);
+
   return (
     <div className="min-h-screen bg-gradient-to-b from-gray-900 via-black to-gray-950 text-white p-6">
       <div className="max-w-4xl mx-auto">
@@ -116,18 +131,18 @@ export default function MidnightCafePage() {
           </div>
           <div className="grid grid-cols-3 gap-4 text-center">
             <div className="bg-black/30 rounded-lg p-3">
-              <div className="text-amber-400 font-semibold">{midnightCafe.length}</div>
+              <div className="text-amber-400 font-semibold">{stats.conversations}</div>
               <div className="text-xs text-amber-300">Conversations</div>
             </div>
             <div className="bg-black/30 rounded-lg p-3">
               <div className="text-amber-400 font-semibold">
-                {midnightCafe.reduce((sum, post) => sum + (post.replies || 0), 0)}
+                {stats.totalReplies}
               </div>
               <div className="text-xs text-amber-300">Total Replies</div>
             </div>
             <div className="bg-black/30 rounded-lg p-3">
               <div className="text-amber-400 font-semibold">
-                {new Set(midnightCafe.map(post => post.author)).size}
+                {stats.activeVoices}
               </div>
               <div className="text-xs text-amber-300">Active Voices</div>
             </div>
