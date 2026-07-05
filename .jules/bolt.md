@@ -1,0 +1,3 @@
+## 2024-05-24 - Derived Metrics Re-calculation Anti-Pattern
+**Learning:** In React pages (e.g., Midnight Cafe), calculating derived metrics (like total replies and active voices using chained `.map`, `new Set`, and `.reduce`) inline within the JSX causes these O(n) computations to re-trigger on every keystroke due to controlled form inputs sharing the same component state.
+**Action:** Always wrap heavy derived data calculations from `useQuery` results in `useMemo`, and consolidate multiple array passes into a single `for...of` loop to avoid intermediate array allocations and prevent input lag.
