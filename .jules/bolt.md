@@ -1,0 +1,4 @@
+# Bolt's Journal
+## 2025-02-24 - React Component Re-render Array Iteration Bottleneck
+**Learning:** In React components with frequent state updates (like text inputs), unmemoized array operations (`.map`, `.reduce`) on `useQuery` data run on every keystroke, causing unnecessary CPU overhead. Furthermore, chaining multiple array iterations instead of a single pass compounds this issue in Bun environments where intermediate object/array allocation is relatively slow.
+**Action:** When calculating derived metrics from arrays in components with local input state, wrap the logic in `useMemo` and use a single `for...of` loop instead of chained `.map`/`.reduce`. Always ensure the input array is safely fallback-handled inside the `useMemo` block to prevent `is not iterable` errors during loading states.
